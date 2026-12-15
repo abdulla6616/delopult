@@ -4,302 +4,398 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101311">
 <title>ДелоПульт</title>
 <style>
+:root{
+  --bg:#101311;
+  --panel:#191e1b;
+  --panel2:#202722;
+  --border:#2b342e;
+  --text:#f1f5f2;
+  --muted:#89958d;
+  --green:#42d392;
+  --red:#ff7272;
+  --accent:#b4f2d0;
+}
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#f3f5f8;color:#172033;font-family:Arial,sans-serif}
-header{margin-bottom:22px}
-h1{font-size:27px;margin:0}
-.sub{color:#788397;margin-top:7px}
-.card{background:white;padding:19px;border-radius:16px;margin-bottom:13px;box-shadow:0 2px 9px #00000008}
-.card p{color:#778195;margin:0 0 10px}
-.value{font-size:27px;font-weight:bold}
-.green{color:#15945b}
-.red{color:#dc4545}
-h2{font-size:19px;margin:24px 0 14px}
-input,select{width:100%;padding:14px;border:1px solid #dce1e8;border-radius:10px;font-size:16px;margin:7px 0 12px;background:white}
-button{width:100%;padding:15px;border:0;border-radius:11px;background:#18365d;color:white;font-size:16px;font-weight:bold;margin:5px 0}
-button.secondary{background:#e8edf4;color:#18365d}
-.operation{background:white;padding:14px;border-radius:12px;margin:10px 0;display:flex;justify-content:space-between;gap:10px}
-.operation small{display:block;color:#8791a0;margin-top:5px}
-.delete{width:auto;padding:7px 10px;background:#fce9e9;color:#bd3333;font-size:13px}
-.empty{color:#8791a0;text-align:center;padding:20px}
-.message{padding:12px;border-radius:10px;background:#eaf1fa;margin:12px 0;font-size:14px;white-space:pre-wrap}
-.hidden{display:none}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;padding:0 0 90px;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+  padding:25px 20px 17px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.logo{font-size:23px;font-weight:800;letter-spacing:-.7px}
+.logo span{color:var(--green)}
+.sub{font-size:12px;color:var(--muted);margin-top:5px}
+.avatar{
+  width:40px;height:40px;border-radius:14px;
+  display:grid;place-items:center;background:var(--panel2);
+  color:var(--green);font-weight:bold;border:1px solid var(--border)
+}
+main{padding:0 16px;max-width:650px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.hello{font-size:14px;color:var(--muted);margin:10px 4px 17px}
+.balance{
+  background:linear-gradient(135deg,#1d3529,#17251e);
+  border:1px solid #315440;border-radius:22px;padding:22px;
+  margin-bottom:15px;position:relative;overflow:hidden;
+}
+.balance:after{
+  content:"";position:absolute;width:170px;height:170px;
+  border:1px solid #ffffff12;border-radius:50%;
+  right:-65px;top:-75px;
+}
+.balance-label{color:#b4c9bc;font-size:13px}
+.balance-value{font-size:34px;font-weight:800;margin:13px 0 20px;letter-spacing:-1px}
+.balance-bottom{display:flex;gap:25px}
+.balance-bottom small{display:block;color:#a6b8ad;font-size:11px;margin-bottom:6px}
+.balance-bottom strong{font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:17px;padding:17px;margin-bottom:13px;
+}
+.metric-label{font-size:12px;color:var(--muted);margin-bottom:12px}
+.metric-value{font-size:20px;font-weight:750}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.section-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin:25px 3px 13px;
+}
+h2{font-size:18px;margin:0}
+.link{border:0;background:none;color:var(--green);font-size:12px;padding:5px}
+.action{
+  width:100%;border:0;border-radius:13px;padding:16px;
+  background:var(--green);color:#092016;font-weight:800;
+}
+.secondary{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);
+}
+input,select{
+  width:100%;padding:14px;border:1px solid var(--border);
+  border-radius:12px;background:#111713;color:var(--text);
+  margin:7px 0 15px;outline:none;
+}
+label{font-size:12px;color:var(--muted)}
+.operation{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;padding:15px 2px;border-bottom:1px solid var(--border);
+}
+.operation:last-child{border-bottom:0}
+.op-title{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.op-date{font-size:11px;color:var(--muted);margin-top:6px}
+.op-amount{font-size:14px;font-weight:750;text-align:right;white-space:nowrap}
+.delete{
+  border:0;background:#382323;color:var(--red);
+  padding:7px 9px;border-radius:8px;font-size:11px;margin-top:7px;
+}
+.empty{text-align:center;color:var(--muted);padding:25px 10px;font-size:13px}
+.message{
+  padding:12px;border-radius:10px;background:var(--panel2);
+  color:var(--text);font-size:13px;margin:12px 0;white-space:pre-wrap;
+}
+.hidden{display:none!important}
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#151a17f5;border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;padding:10px 5px 17px;
+  backdrop-filter:blur(15px);z-index:5;
+}
+.nav-btn{
+  border:0;background:none;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;
+  gap:5px;font-size:10px;min-width:60px;padding:5px;
+}
+.nav-btn b{font-size:20px;font-weight:400}
+.nav-btn.active{color:var(--green)}
+.bar-row{margin:17px 0}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px}
+.bar-bg{height:9px;background:#303a33;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px}
+.auth-wrap{max-width:430px;margin:40px auto;padding:20px}
+.auth-card{background:var(--panel);border:1px solid var(--border);padding:22px;border-radius:20px}
+.auth-card h2{margin-bottom:20px}
+.profile-email{overflow-wrap:anywhere;font-size:14px;margin:12px 0;color:var(--green)}
 </style>
 </head>
 <body>
 
 <header>
-<h1>ДелоПульт</h1>
-<div class="sub">Управляй своим бизнесом</div>
+  <div>
+    <div class="logo">Дело<span>Пульт</span></div>
+    <div class="sub">Управление твоим бизнесом</div>
+  </div>
+  <div class="avatar" id="avatar">Д</div>
 </header>
 
-<div id="auth" class="card">
-<h2 id="authTitle">Вход в ДелоПульт</h2>
-<label>Электронная почта</label>
-<input id="email" type="email" placeholder="name@example.com" autocomplete="email">
-<label>Пароль</label>
-<input id="password" type="password" placeholder="Не менее 6 символов" autocomplete="current-password">
-<button onclick="signIn()">Войти</button>
-<button class="secondary" onclick="signUp()">Создать аккаунт</button>
-<div id="authMessage" class="message hidden"></div>
+<div id="auth" class="auth-wrap">
+  <div class="auth-card">
+    <h2 id="authTitle">Вход в ДелоПульт</h2>
+    <label>Электронная почта</label>
+    <input id="email" type="email" placeholder="name@example.com" autocomplete="email">
+    <label>Пароль</label>
+    <input id="password" type="password" placeholder="Не менее 6 символов" autocomplete="current-password">
+    <button class="action" onclick="signIn()">Войти</button>
+    <button class="action secondary" style="margin-top:9px" onclick="signUp()">Создать аккаунт</button>
+    <div id="authMessage" class="message hidden"></div>
+  </div>
 </div>
 
 <div id="app" class="hidden">
-<div class="card">
-<div id="userEmail"></div>
-<button class="secondary" onclick="signOut()">Выйти</button>
-</div>
+<main>
 
-<div class="card">
-<p>Доходы</p>
-<div class="value green" id="income">0 ₽</div>
-</div>
+  <section id="homePage" class="page active">
+    <div class="hello" id="hello">Твоя финансовая картина</div>
 
-<div class="card">
-<p>Расходы</p>
-<div class="value red" id="expense">0 ₽</div>
-</div>
+    <div class="balance">
+      <div class="balance-label">Чистый результат</div>
+      <div class="balance-value" id="profit">0 ₽</div>
+      <div class="balance-bottom">
+        <div><small>Доходы</small><strong id="income" class="green">0 ₽</strong></div>
+        <div><small>Расходы</small><strong id="expense" class="red">0 ₽</strong></div>
+      </div>
+    </div>
 
-<div class="card">
-<p>Чистый результат</p>
-<div class="value" id="profit">0 ₽</div>
-</div>
+    <div class="grid">
+      <div class="card">
+        <div class="metric-label">Операций</div>
+        <div class="metric-value" id="operationCount">0</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">За этот месяц</div>
+        <div class="metric-value" id="monthProfit">0 ₽</div>
+      </div>
+    </div>
 
-<h2>Добавить операцию</h2>
-<div class="card">
-<label>Тип операции</label>
-<select id="type">
-<option value="income">Доход</option>
-<option value="expense">Расход</option>
-</select>
+    <button class="action" onclick="openAdd()">＋ Добавить операцию</button>
 
-<label>Сумма в рублях</label>
-<input id="amount" type="number" placeholder="Например, 1500" min="0.01" step="0.01">
+    <div class="section-head">
+      <h2>Последние операции</h2>
+      <button class="link" onclick="showPage('operationsPage','operations')">Все операции →</button>
+    </div>
+    <div class="card" id="recentHistory"></div>
+  </section>
 
-<label>Описание</label>
-<input id="description" type="text" placeholder="Например, шиномонтаж">
+  <section id="operationsPage" class="page">
+    <div class="section-head"><h2>Операции</h2></div>
+    <div class="card">
+      <label>Тип операции</label>
+      <select id="type">
+        <option value="income">Доход</option>
+        <option value="expense">Расход</option>
+      </select>
+      <label>Сумма в рублях</label>
+      <input id="amount" type="number" placeholder="Например, 1500" min="0.01" step="0.01">
+      <label>Описание</label>
+      <input id="description" type="text" placeholder="Например, шиномонтаж">
+      <button class="action" id="addButton" onclick="addOperation()">Сохранить операцию</button>
+    </div>
+    <div class="section-head"><h2>История</h2></div>
+    <div class="card" id="history"></div>
+  </section>
 
-<button id="addButton" onclick="addOperation()">Добавить операцию</button>
-</div>
+  <section id="reportsPage" class="page">
+    <div class="section-head"><h2>Отчёты</h2></div>
+    <div class="card">
+      <div class="metric-label">Результат за текущий месяц</div>
+      <div class="metric-value" id="reportProfit">0 ₽</div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Доходы</span><strong id="reportIncome">0 ₽</strong></div>
+        <div class="bar-bg"><div id="incomeBar" class="bar-fill" style="background:var(--green);width:0%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Расходы</span><strong id="reportExpense">0 ₽</strong></div>
+        <div class="bar-bg"><div id="expenseBar" class="bar-fill" style="background:var(--red);width:0%"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Всего операций за месяц</div>
+      <div class="metric-value" id="reportCount">0</div>
+    </div>
+  </section>
 
-<h2>История операций</h2>
-<div id="history"></div>
+  <section id="profilePage" class="page">
+    <div class="section-head"><h2>Профиль</h2></div>
+    <div class="card">
+      <div class="metric-label">Аккаунт</div>
+      <div class="profile-email" id="profileEmail"></div>
+      <div class="metric-label">Сервис</div>
+      <div class="op-title">ДелоПульт</div>
+      <div class="op-date">Система управления бизнесом</div>
+    </div>
+    <button class="action secondary" onclick="signOut()">Выйти из аккаунта</button>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="showPage('homePage','home')"><b>⌂</b>Главная</button>
+  <button class="nav-btn" id="nav-operations" onclick="showPage('operationsPage','operations')"><b>↕</b>Операции</button>
+  <button class="nav-btn" id="nav-reports" onclick="showPage('reportsPage','reports')"><b>▥</b>Отчёты</button>
+  <button class="nav-btn" id="nav-profile" onclick="showPage('profilePage','profile')"><b>○</b>Профиль</button>
+</nav>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://hxdrpyuvdvgbnyvrpwcd.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_vCxYyc1mnpDZ56df3aj8dA_SoWTzDye';
+const SUPABASE_URL='https://hxdrpyuvdvgbnyvrpwcd.supabase.co';
+const SUPABASE_KEY='sb_publishable_vCxYyc1mnpDZ56df3aj8dA_SoWTzDye';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let operations=[];
+let currentUser=null;
 
-let operations = [];
-let currentUser = null;
-
+function money(value){
+  return Number(value||0).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
+}
 function showAuthMessage(message){
-const box = document.getElementById('authMessage');
-box.textContent = message;
-box.classList.remove('hidden');
+  const box=document.getElementById('authMessage');
+  box.textContent=message;
+  box.classList.remove('hidden');
 }
-
 async function signUp(){
-const email = document.getElementById('email').value.trim();
-const password = document.getElementById('password').value;
-
-if(!email || password.length < 6){
-showAuthMessage('Введите почту и пароль не короче 6 символов.');
-return;
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  if(!email||password.length<6){
+    showAuthMessage('Введите почту и пароль не короче 6 символов.');
+    return;
+  }
+  const {data,error}=await db.auth.signUp({email,password});
+  if(error){showAuthMessage(error.message);return;}
+  if(data.session) await showApp(data.session.user);
+  else showAuthMessage('Аккаунт создан. Проверьте почту и подтвердите регистрацию, затем войдите.');
 }
-
-const {data,error} = await db.auth.signUp({email,password});
-
-if(error){
-showAuthMessage(error.message);
-return;
-}
-
-if(data.session){
-showApp(data.session.user);
-}else{
-showAuthMessage('Аккаунт создан. Проверьте почту и подтвердите регистрацию, затем войдите.');
-}
-}
-
 async function signIn(){
-const email = document.getElementById('email').value.trim();
-const password = document.getElementById('password').value;
-
-if(!email || !password){
-showAuthMessage('Введите почту и пароль.');
-return;
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  if(!email||!password){showAuthMessage('Введите почту и пароль.');return;}
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){showAuthMessage(error.message);return;}
+  await showApp(data.user);
 }
-
-const {data,error} = await db.auth.signInWithPassword({email,password});
-
-if(error){
-showAuthMessage(error.message);
-return;
-}
-
-await showApp(data.user);
-}
-
 async function signOut(){
-await db.auth.signOut();
-currentUser = null;
-operations = [];
-document.getElementById('app').classList.add('hidden');
-document.getElementById('auth').classList.remove('hidden');
+  await db.auth.signOut();
 }
-
+function showPage(page,name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-'+name).classList.add('active');
+  window.scrollTo(0,0);
+}
+function openAdd(){
+  showPage('operationsPage','operations');
+  document.getElementById('amount').focus();
+}
 async function showApp(user){
-currentUser = user;
-document.getElementById('auth').classList.add('hidden');
-document.getElementById('app').classList.remove('hidden');
-document.getElementById('userEmail').textContent = user.email || '';
-await loadOperations();
+  currentUser=user;
+  document.getElementById('auth').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('profileEmail').textContent=user.email||'';
+  document.getElementById('avatar').textContent=(user.email||'Д').charAt(0).toUpperCase();
+  await loadOperations();
 }
-
 async function loadOperations(){
-const {data,error} = await db
-.from('transactions')
-.select('*')
-.order('created_at',{ascending:false});
-
-if(error){
-alert('Не удалось загрузить операции: '+error.message);
-return;
+  const {data,error}=await db.from('transactions').select('*').order('created_at',{ascending:false});
+  if(error){alert('Не удалось загрузить операции: '+error.message);return;}
+  operations=data||[];
+  render();
 }
-
-operations = data || [];
-render();
-}
-
 async function addOperation(){
-const type = document.getElementById('type').value;
-const amount = Number(document.getElementById('amount').value);
-const description = document.getElementById('description').value.trim();
-
-if(!Number.isFinite(amount) || amount <= 0){
-alert('Введите правильную сумму');
-return;
+  if(!currentUser)return;
+  const type=document.getElementById('type').value;
+  const amount=Number(document.getElementById('amount').value);
+  const description=document.getElementById('description').value.trim();
+  if(!Number.isFinite(amount)||amount<=0){alert('Введите правильную сумму');return;}
+  const button=document.getElementById('addButton');
+  button.disabled=true;
+  const {error}=await db.from('transactions').insert({
+    user_id:currentUser.id,type,amount,
+    description:description||'Без описания'
+  });
+  button.disabled=false;
+  if(error){alert('Ошибка сохранения: '+error.message);return;}
+  document.getElementById('amount').value='';
+  document.getElementById('description').value='';
+  await loadOperations();
 }
-
-const button = document.getElementById('addButton');
-button.disabled = true;
-
-const {error} = await db.from('transactions').insert({
-user_id: currentUser.id,
-type,
-amount,
-description: description || 'Без описания'
-});
-
-button.disabled = false;
-
-if(error){
-alert('Ошибка сохранения: '+error.message);
-return;
-}
-
-document.getElementById('amount').value = '';
-document.getElementById('description').value = '';
-await loadOperations();
-}
-
 async function removeOperation(id){
-if(!confirm('Удалить эту операцию?')) return;
-
-const {error} = await db
-.from('transactions')
-.delete()
-.eq('id',id);
-
-if(error){
-alert('Ошибка удаления: '+error.message);
-return;
+  if(!confirm('Удалить эту операцию?'))return;
+  const {error}=await db.from('transactions').delete().eq('id',id);
+  if(error){alert('Ошибка удаления: '+error.message);return;}
+  await loadOperations();
 }
-
-await loadOperations();
-}
-
 function escapeHTML(value){
-return String(value ?? '').replace(/[&<>"']/g,c=>({
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-}[c]));
+  return String(value??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
 }
-
+function operationHTML(item){
+  const isIncome=item.type==='income';
+  const date=new Date(item.created_at).toLocaleDateString('ru-RU');
+  return `<div class="operation">
+    <div><div class="op-title">${escapeHTML(item.description||'Без описания')}</div>
+    <div class="op-date">${date} · ${isIncome?'Доход':'Расход'}</div></div>
+    <div><div class="op-amount ${isIncome?'green':'red'}">${isIncome?'+':'−'}${money(item.amount)}</div>
+    <button class="delete" onclick="removeOperation('${item.id}')">Удалить</button></div>
+  </div>`;
+}
 function render(){
-let income = 0;
-let expense = 0;
-
-operations.forEach(item=>{
-if(item.type === 'income') income += Number(item.amount);
-else expense += Number(item.amount);
-});
-
-document.getElementById('income').textContent =
-income.toLocaleString('ru-RU')+' ₽';
-
-document.getElementById('expense').textContent =
-expense.toLocaleString('ru-RU')+' ₽';
-
-document.getElementById('profit').textContent =
-(income-expense).toLocaleString('ru-RU')+' ₽';
-
-const history = document.getElementById('history');
-
-if(operations.length === 0){
-history.innerHTML = '<div class="empty">Операций пока нет</div>';
-return;
+  let income=0,expense=0,monthIncome=0,monthExpense=0,monthCount=0;
+  const now=new Date();
+  operations.forEach(item=>{
+    const amount=Number(item.amount);
+    const date=new Date(item.created_at);
+    if(item.type==='income')income+=amount;else expense+=amount;
+    if(date.getMonth()===now.getMonth()&&date.getFullYear()===now.getFullYear()){
+      monthCount++;
+      if(item.type==='income')monthIncome+=amount;else monthExpense+=amount;
+    }
+  });
+  const profit=income-expense;
+  document.getElementById('profit').textContent=money(profit);
+  document.getElementById('income').textContent=money(income);
+  document.getElementById('expense').textContent=money(expense);
+  document.getElementById('operationCount').textContent=operations.length;
+  document.getElementById('monthProfit').textContent=money(monthIncome-monthExpense);
+  document.getElementById('reportProfit').textContent=money(monthIncome-monthExpense);
+  document.getElementById('reportIncome').textContent=money(monthIncome);
+  document.getElementById('reportExpense').textContent=money(monthExpense);
+  document.getElementById('reportCount').textContent=monthCount;
+  const total=monthIncome+monthExpense;
+  document.getElementById('incomeBar').style.width=(total?monthIncome/total*100:0)+'%';
+  document.getElementById('expenseBar').style.width=(total?monthExpense/total*100:0)+'%';
+  document.getElementById('history').innerHTML=operations.length?operations.map(operationHTML).join(''):'<div class="empty">Операций пока нет</div>';
+  document.getElementById('recentHistory').innerHTML=operations.length?operations.slice(0,5).map(operationHTML).join(''):'<div class="empty">Операций пока нет</div>';
 }
-
-history.innerHTML = operations.map(item=>{
-const date = new Date(item.created_at).toLocaleDateString('ru-RU');
-const isIncome = item.type === 'income';
-
-return `
-<div class="operation">
-<div>
-<strong>${escapeHTML(item.description || 'Без описания')}</strong>
-<small>${date} · ${isIncome?'Доход':'Расход'}</small>
-</div>
-<div style="text-align:right">
-<strong class="${isIncome?'green':'red'}">
-${isIncome?'+':'−'}${Number(item.amount).toLocaleString('ru-RU')} ₽
-</strong>
-<br>
-<button class="delete" onclick="removeOperation('${item.id}')">Удалить</button>
-</div>
-</div>`;
-}).join('');
-}
-
+let authRequestInProgress=false;
 db.auth.onAuthStateChange((event,session)=>{
-if(session && !currentUser){
-showApp(session.user);
-}
-if(!session && currentUser){
-currentUser = null;
-operations = [];
-document.getElementById('app').classList.add('hidden');
-document.getElementById('auth').classList.remove('hidden');
-}
+  if(session&&!currentUser&&!authRequestInProgress){
+    authRequestInProgress=true;
+    setTimeout(async()=>{
+      await showApp(session.user);
+      authRequestInProgress=false;
+    },0);
+  }
+  if(!session&&currentUser){
+    currentUser=null;
+    operations=[];
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('auth').classList.remove('hidden');
+  }
 });
-
 async function start(){
-const {data} = await db.auth.getSession();
-if(data.session){
-await showApp(data.session.user);
+  const {data}=await db.auth.getSession();
+  if(data.session)await showApp(data.session.user);
 }
-}
-
 start();
 </script>
 </body>
