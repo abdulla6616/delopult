@@ -244,6 +244,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
   background:#2563eb;
   color:#fff;
   border-color:#3b82f6;
+} .period-switch button.active{
+  background:#2563eb;
+  color:#fff;
+  border-color:#3b82f6;
+  box-shadow:0 0 12px rgba(37,99,235,.35);
 }
 </style>
 
@@ -337,11 +342,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
   <section id="reportsPage" class="page">
     <div class="section-head"><h2>Отчёты</h2></div>
-    <div class="period-switch">
-  <button onclick="setReportPeriod('today')">Сегодня</button>
-  <button onclick="setReportPeriod('week')">Неделя</button>
-  <button onclick="setReportPeriod('month')">Месяц</button>
-  <button onclick="setReportPeriod('all')">Всё время</button>
+    <<div class="period-switch">
+  <button data-period="today" onclick="setReportPeriod('today')">Сегодня</button>
+  <button data-period="week" onclick="setReportPeriod('week')">Неделя</button>
+  <button data-period="month" onclick="setReportPeriod('month')">Месяц</button>
+  <button data-period="all" onclick="setReportPeriod('all')">Всё время</button>
 </div>
     <div class="card">
       <div class="metric-label">Результат за текущий месяц</div>
@@ -589,8 +594,20 @@ function render(){
 
 function setReportPeriod(period){
   window.reportPeriod=period;
+
+  document.querySelectorAll('.period-switch button').forEach(button=>{
+    button.classList.remove('active');
+  });
+
+  document.querySelectorAll('.period-switch button').forEach(button=>{
+    if(button.dataset.period===period){
+      button.classList.add('active');
+    }
+  });
+
   render();
 }
+
 let authRequestInProgress=false;
 db.auth.onAuthStateChange((event,session)=>{
   if(session&&!currentUser&&!authRequestInProgress){
