@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -17,11 +18,14 @@ h1{font-size:27px;margin:0}
 .red{color:#dc4545}
 h2{font-size:19px;margin:24px 0 14px}
 input,select{width:100%;padding:14px;border:1px solid #dce1e8;border-radius:10px;font-size:16px;margin:7px 0 12px;background:white}
-button{width:100%;padding:15px;border:0;border-radius:11px;background:#18365d;color:white;font-size:16px;font-weight:bold}
+button{width:100%;padding:15px;border:0;border-radius:11px;background:#18365d;color:white;font-size:16px;font-weight:bold;margin:5px 0}
+button.secondary{background:#e8edf4;color:#18365d}
 .operation{background:white;padding:14px;border-radius:12px;margin:10px 0;display:flex;justify-content:space-between;gap:10px}
 .operation small{display:block;color:#8791a0;margin-top:5px}
 .delete{width:auto;padding:7px 10px;background:#fce9e9;color:#bd3333;font-size:13px}
 .empty{color:#8791a0;text-align:center;padding:20px}
+.message{padding:12px;border-radius:10px;background:#eaf1fa;margin:12px 0;font-size:14px;white-space:pre-wrap}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -30,6 +34,23 @@ button{width:100%;padding:15px;border:0;border-radius:11px;background:#18365d;co
 <h1>ДелоПульт</h1>
 <div class="sub">Управляй своим бизнесом</div>
 </header>
+
+<div id="auth" class="card">
+<h2 id="authTitle">Вход в ДелоПульт</h2>
+<label>Электронная почта</label>
+<input id="email" type="email" placeholder="name@example.com" autocomplete="email">
+<label>Пароль</label>
+<input id="password" type="password" placeholder="Не менее 6 символов" autocomplete="current-password">
+<button onclick="signIn()">Войти</button>
+<button class="secondary" onclick="signUp()">Создать аккаунт</button>
+<div id="authMessage" class="message hidden"></div>
+</div>
+
+<div id="app" class="hidden">
+<div class="card">
+<div id="userEmail"></div>
+<button class="secondary" onclick="signOut()">Выйти</button>
+</div>
 
 <div class="card">
 <p>Доходы</p>
@@ -47,7 +68,6 @@ button{width:100%;padding:15px;border:0;border-radius:11px;background:#18365d;co
 </div>
 
 <h2>Добавить операцию</h2>
-
 <div class="card">
 <label>Тип операции</label>
 <select id="type">
@@ -56,91 +76,231 @@ button{width:100%;padding:15px;border:0;border-radius:11px;background:#18365d;co
 </select>
 
 <label>Сумма в рублях</label>
-<input id="amount" type="number" placeholder="Например, 1500" min="1">
+<input id="amount" type="number" placeholder="Например, 1500" min="0.01" step="0.01">
 
 <label>Описание</label>
 <input id="description" type="text" placeholder="Например, шиномонтаж">
 
-<button onclick="addOperation()">Добавить операцию</button>
+<button id="addButton" onclick="addOperation()">Добавить операцию</button>
 </div>
 
 <h2>История операций</h2>
 <div id="history"></div>
+</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-let operations = JSON.parse(localStorage.getItem('delopult_operations') || '[]');
+const SUPABASE_URL = 'https://hxdrpyuvdvgbnyvrpwcd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_vCxYyc1mnpDZ56df3aj8dA_SoWTzDye';
 
-function save(){
-localStorage.setItem('delopult_operations',JSON.stringify(operations));
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let operations = [];
+let currentUser = null;
+
+function showAuthMessage(message){
+const box = document.getElementById('authMessage');
+box.textContent = message;
+box.classList.remove('hidden');
+}
+
+async function signUp(){
+const email = document.getElementById('email').value.trim();
+const password = document.getElementById('password').value;
+
+if(!email || password.length < 6){
+showAuthMessage('Введите почту и пароль не короче 6 символов.');
+return;
+}
+
+const {data,error} = await db.auth.signUp({email,password});
+
+if(error){
+showAuthMessage(error.message);
+return;
+}
+
+if(data.session){
+showApp(data.session.user);
+}else{
+showAuthMessage('Аккаунт создан. Проверьте почту и подтвердите регистрацию, затем войдите.');
+}
+}
+
+async function signIn(){
+const email = document.getElementById('email').value.trim();
+const password = document.getElementById('password').value;
+
+if(!email || !password){
+showAuthMessage('Введите почту и пароль.');
+return;
+}
+
+const {data,error} = await db.auth.signInWithPassword({email,password});
+
+if(error){
+showAuthMessage(error.message);
+return;
+}
+
+await showApp(data.user);
+}
+
+async function signOut(){
+await db.auth.signOut();
+currentUser = null;
+operations = [];
+document.getElementById('app').classList.add('hidden');
+document.getElementById('auth').classList.remove('hidden');
+}
+
+async function showApp(user){
+currentUser = user;
+document.getElementById('auth').classList.add('hidden');
+document.getElementById('app').classList.remove('hidden');
+document.getElementById('userEmail').textContent = user.email || '';
+await loadOperations();
+}
+
+async function loadOperations(){
+const {data,error} = await db
+.from('transactions')
+.select('*')
+.order('created_at',{ascending:false});
+
+if(error){
+alert('Не удалось загрузить операции: '+error.message);
+return;
+}
+
+operations = data || [];
 render();
 }
 
-function addOperation(){
-const type=document.getElementById('type').value;
-const amount=Number(document.getElementById('amount').value);
-const description=document.getElementById('description').value.trim();
+async function addOperation(){
+const type = document.getElementById('type').value;
+const amount = Number(document.getElementById('amount').value);
+const description = document.getElementById('description').value.trim();
 
-if(!Number.isFinite(amount)||amount<=0){
+if(!Number.isFinite(amount) || amount <= 0){
 alert('Введите правильную сумму');
 return;
 }
 
-operations.unshift({
-id:Date.now(),
+const button = document.getElementById('addButton');
+button.disabled = true;
+
+const {error} = await db.from('transactions').insert({
+user_id: currentUser.id,
 type,
 amount,
-description:description || 'Без описания',
-date:new Date().toLocaleDateString('ru-RU')
+description: description || 'Без описания'
 });
 
-document.getElementById('amount').value='';
-document.getElementById('description').value='';
-save();
-}
+button.disabled = false;
 
-function removeOperation(id){
-if(confirm('Удалить эту операцию?')){
-operations=operations.filter(item=>item.id!==id);
-save();
-}
-}
-
-function render(){
-let income=0;
-let expense=0;
-
-operations.forEach(item=>{
-if(item.type==='income') income+=item.amount;
-else expense+=item.amount;
-});
-
-document.getElementById('income').textContent=income.toLocaleString('ru-RU')+' ₽';
-document.getElementById('expense').textContent=expense.toLocaleString('ru-RU')+' ₽';
-document.getElementById('profit').textContent=(income-expense).toLocaleString('ru-RU')+' ₽';
-
-const history=document.getElementById('history');
-
-if(operations.length===0){
-history.innerHTML='<div class="empty">Операций пока нет</div>';
+if(error){
+alert('Ошибка сохранения: '+error.message);
 return;
 }
 
-history.innerHTML=operations.map(item=>`
-<div class="operation">
-<div>
-<strong>${item.description.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong>
-<small>${item.date} · ${item.type==='income'?'Доход':'Расход'}</small>
-</div>
-<div style="text-align:right">
-<strong class="${item.type==='income'?'green':'red'}">${item.type==='income'?'+':'−'}${item.amount.toLocaleString('ru-RU')} ₽</strong>
-<br><button class="delete" onclick="removeOperation(${item.id})">Удалить</button>
-</div>
-</div>
-`).join('');
+document.getElementById('amount').value = '';
+document.getElementById('description').value = '';
+await loadOperations();
 }
 
-render();
-</script>
+async function removeOperation(id){
+if(!confirm('Удалить эту операцию?')) return;
 
+const {error} = await db
+.from('transactions')
+.delete()
+.eq('id',id);
+
+if(error){
+alert('Ошибка удаления: '+error.message);
+return;
+}
+
+await loadOperations();
+}
+
+function escapeHTML(value){
+return String(value ?? '').replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+}
+
+function render(){
+let income = 0;
+let expense = 0;
+
+operations.forEach(item=>{
+if(item.type === 'income') income += Number(item.amount);
+else expense += Number(item.amount);
+});
+
+document.getElementById('income').textContent =
+income.toLocaleString('ru-RU')+' ₽';
+
+document.getElementById('expense').textContent =
+expense.toLocaleString('ru-RU')+' ₽';
+
+document.getElementById('profit').textContent =
+(income-expense).toLocaleString('ru-RU')+' ₽';
+
+const history = document.getElementById('history');
+
+if(operations.length === 0){
+history.innerHTML = '<div class="empty">Операций пока нет</div>';
+return;
+}
+
+history.innerHTML = operations.map(item=>{
+const date = new Date(item.created_at).toLocaleDateString('ru-RU');
+const isIncome = item.type === 'income';
+
+return `
+<div class="operation">
+<div>
+<strong>${escapeHTML(item.description || 'Без описания')}</strong>
+<small>${date} · ${isIncome?'Доход':'Расход'}</small>
+</div>
+<div style="text-align:right">
+<strong class="${isIncome?'green':'red'}">
+${isIncome?'+':'−'}${Number(item.amount).toLocaleString('ru-RU')} ₽
+</strong>
+<br>
+<button class="delete" onclick="removeOperation('${item.id}')">Удалить</button>
+</div>
+</div>`;
+}).join('');
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+if(session && !currentUser){
+showApp(session.user);
+}
+if(!session && currentUser){
+currentUser = null;
+operations = [];
+document.getElementById('app').classList.add('hidden');
+document.getElementById('auth').classList.remove('hidden');
+}
+});
+
+async function start(){
+const {data} = await db.auth.getSession();
+if(data.session){
+await showApp(data.session.user);
+}
+}
+
+start();
+</script>
 </body>
 </html>
