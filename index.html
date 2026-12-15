@@ -315,6 +315,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
   <section id="reportsPage" class="page">
     <div class="section-head"><h2>Отчёты</h2></div>
+    <div class="period-switch">
+  <button onclick="setReportPeriod('today')">Сегодня</button>
+  <button onclick="setReportPeriod('week')">Неделя</button>
+  <button onclick="setReportPeriod('month')">Месяц</button>
+  <button onclick="setReportPeriod('all')">Всё время</button>
+</div>
     <div class="card">
       <div class="metric-label">Результат за текущий месяц</div>
       <div class="metric-value" id="reportProfit">0 ₽</div>
@@ -459,59 +465,109 @@ function operationHTML(item){
     <button class="delete" onclick="removeOperation('${item.id}')">Удалить</button></div>
   </div>`;
 }
+
 function render(){
   let income=0,expense=0,monthIncome=0,monthExpense=0,monthCount=0;
   const now=new Date();
+
   operations.forEach(item=>{
     const amount=Number(item.amount);
     const date=new Date(item.created_at);
-    if(item.type==='income')income+=amount;else expense+=amount;
+
+    if(item.type==='income')income+=amount;
+    else expense+=amount;
+
     if(date.getMonth()===now.getMonth()&&date.getFullYear()===now.getFullYear()){
       monthCount++;
-      if(item.type==='income')monthIncome+=amount;else monthExpense+=amount;
+      if(item.type==='income')monthIncome+=amount;
+      else monthExpense+=amount;
     }
   });
-  const profit=income-expense;const today=new Date();
-let todayIncome=0,todayExpense=0;
-operations.forEach(item=>{
-  const date=new Date(item.created_at);
-  if(date.toDateString()===today.toDateString()){
-    if(item.type==='income')todayIncome+=Number(item.amount);
-    else todayExpense+=Number(item.amount);
-  }
-});
-const todayProfit=todayIncome-todayExpense;
-  document.getElementById('todayProfit').textContent=money(todayProfit);
-  const weekStart=new Date();
-weekStart.setHours(0,0,0,0);
-const day=weekStart.getDay();
-const diff=day===0?6:day-1;
-weekStart.setDate(weekStart.getDate()-diff);
 
-let weekIncome=0,weekExpense=0;
-operations.forEach(item=>{
-  const date=new Date(item.created_at);
-  if(date>=weekStart){
-    if(item.type==='income')weekIncome+=Number(item.amount);
-    else weekExpense+=Number(item.amount);
-  }
-});
-const weekProfit=weekIncome-weekExpense;
+  const profit=income-expense;
+  const today=new Date();
+  let todayIncome=0,todayExpense=0;
+
+  operations.forEach(item=>{
+    const date=new Date(item.created_at);
+    if(date.toDateString()===today.toDateString()){
+      if(item.type==='income')todayIncome+=Number(item.amount);
+      else todayExpense+=Number(item.amount);
+    }
+  });
+
+  const todayProfit=todayIncome-todayExpense;
+  document.getElementById('todayProfit').textContent=money(todayProfit);
+
+  const weekStart=new Date();
+  weekStart.setHours(0,0,0,0);
+  const day=weekStart.getDay();
+  const diff=day===0?6:day-1;
+  weekStart.setDate(weekStart.getDate()-diff);
+
+  let weekIncome=0,weekExpense=0;
+  operations.forEach(item=>{
+    const date=new Date(item.created_at);
+    if(date>=weekStart){
+      if(item.type==='income')weekIncome+=Number(item.amount);
+      else weekExpense+=Number(item.amount);
+    }
+  });
+
+  const weekProfit=weekIncome-weekExpense;
   document.getElementById('weekProfit').textContent=money(weekProfit);
+
   document.getElementById('profit').textContent=money(profit);
   document.getElementById('income').textContent=money(income);
   document.getElementById('expense').textContent=money(expense);
   document.getElementById('operationCount').textContent=operations.length;
   document.getElementById('monthProfit').textContent=money(monthIncome-monthExpense);
-  document.getElementById('reportProfit').textContent=money(monthIncome-monthExpense);
-  document.getElementById('reportIncome').textContent=money(monthIncome);
-  document.getElementById('reportExpense').textContent=money(monthExpense);
-  document.getElementById('reportCount').textContent=monthCount;
-  const total=monthIncome+monthExpense;
-  document.getElementById('incomeBar').style.width=(total?monthIncome/total*100:0)+'%';
-  document.getElementById('expenseBar').style.width=(total?monthExpense/total*100:0)+'%';
+
+  let reportIncome=monthIncome;
+  let reportExpense=monthExpense;
+  let reportCount=monthCount;
+  let periodLabel='текущий месяц';
+
+  const period=window.reportPeriod||'month';
+  const startOfDay=new Date();
+  startOfDay.setHours(0,0,0,0);
+
+  if(period==='today'){
+    reportIncome=todayIncome;
+    reportExpense=todayExpense;
+    reportCount=operations.filter(item=>new Date(item.created_at).toDateString()===today.toDateString()).length;
+    periodLabel='сегодня';
+  }else if(period==='week'){
+    reportIncome=weekIncome;
+    reportExpense=weekExpense;
+    reportCount=operations.filter(item=>new Date(item.created_at)>=weekStart).length;
+    periodLabel='текущую неделю';
+  }else if(period==='all'){
+    reportIncome=income;
+    reportExpense=expense;
+    reportCount=operations.length;
+    periodLabel='за всё время';
+  }
+
+  document.getElementById('reportProfit').textContent=money(reportIncome-reportExpense);
+  document.getElementById('reportIncome').textContent=money(reportIncome);
+  document.getElementById('reportExpense').textContent=money(reportExpense);
+  document.getElementById('reportCount').textContent=reportCount;
+
+  const reportTitle=document.querySelector('#reportsPage .card .metric-label');
+  if(reportTitle)reportTitle.textContent='Результат за '+periodLabel;
+
+  const total=reportIncome+reportExpense;
+  document.getElementById('incomeBar').style.width=(total?reportIncome/total*100:0)+'%';
+  document.getElementById('expenseBar').style.width=(total?reportExpense/total*100:0)+'%';
+
   document.getElementById('history').innerHTML=operations.length?operations.map(operationHTML).join(''):'<div class="empty">Операций пока нет</div>';
   document.getElementById('recentHistory').innerHTML=operations.length?operations.slice(0,5).map(operationHTML).join(''):'<div class="empty">Операций пока нет</div>';
+}
+
+function setReportPeriod(period){
+  window.reportPeriod=period;
+  render();
 }
 let authRequestInProgress=false;
 db.auth.onAuthStateChange((event,session)=>{
