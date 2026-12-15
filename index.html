@@ -2,37 +2,145 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ДелоПульт</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f5f7;color:#172033;font-family:Arial,sans-serif;padding:22px}
-header{margin-bottom:25px}
-h1{font-size:28px;margin:0}
-p{color:#697386}
-.card{background:white;border-radius:16px;padding:20px;margin:14px 0}
-.value{font-size:27px;font-weight:bold;margin-top:12px}
-button{width:100%;padding:16px;border:0;border-radius:12px;background:#172b4d;color:white;font-size:16px;margin-top:10px}
+body{margin:0;padding:20px;background:#f3f5f8;color:#172033;font-family:Arial,sans-serif}
+header{margin-bottom:22px}
+h1{font-size:27px;margin:0}
+.sub{color:#788397;margin-top:7px}
+.card{background:white;padding:19px;border-radius:16px;margin-bottom:13px;box-shadow:0 2px 9px #00000008}
+.card p{color:#778195;margin:0 0 10px}
+.value{font-size:27px;font-weight:bold}
+.green{color:#15945b}
+.red{color:#dc4545}
+h2{font-size:19px;margin:24px 0 14px}
+input,select{width:100%;padding:14px;border:1px solid #dce1e8;border-radius:10px;font-size:16px;margin:7px 0 12px;background:white}
+button{width:100%;padding:15px;border:0;border-radius:11px;background:#18365d;color:white;font-size:16px;font-weight:bold}
+.operation{background:white;padding:14px;border-radius:12px;margin:10px 0;display:flex;justify-content:space-between;gap:10px}
+.operation small{display:block;color:#8791a0;margin-top:5px}
+.delete{width:auto;padding:7px 10px;background:#fce9e9;color:#bd3333;font-size:13px}
+.empty{color:#8791a0;text-align:center;padding:20px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>ДелоПульт</h1>
-<p>Управляй своим бизнесом</p>
+<div class="sub">Управляй своим бизнесом</div>
 </header>
+
 <div class="card">
-Доход за сегодня
-<div class="value">0 ₽</div>
+<p>Доходы</p>
+<div class="value green" id="income">0 ₽</div>
 </div>
+
 <div class="card">
-Расходы за сегодня
-<div class="value">0 ₽</div>
+<p>Расходы</p>
+<div class="value red" id="expense">0 ₽</div>
 </div>
+
 <div class="card">
-Чистая прибыль
-<div class="value">0 ₽</div>
+<p>Чистый результат</p>
+<div class="value" id="profit">0 ₽</div>
 </div>
-<button onclick="alert('Раздел доходов скоро появится')">Добавить доход</button>
-<button onclick="alert('Раздел расходов скоро появится')">Добавить расход</button>
+
+<h2>Добавить операцию</h2>
+
+<div class="card">
+<label>Тип операции</label>
+<select id="type">
+<option value="income">Доход</option>
+<option value="expense">Расход</option>
+</select>
+
+<label>Сумма в рублях</label>
+<input id="amount" type="number" placeholder="Например, 1500" min="1">
+
+<label>Описание</label>
+<input id="description" type="text" placeholder="Например, шиномонтаж">
+
+<button onclick="addOperation()">Добавить операцию</button>
+</div>
+
+<h2>История операций</h2>
+<div id="history"></div>
+
+<script>
+let operations = JSON.parse(localStorage.getItem('delopult_operations') || '[]');
+
+function save(){
+localStorage.setItem('delopult_operations',JSON.stringify(operations));
+render();
+}
+
+function addOperation(){
+const type=document.getElementById('type').value;
+const amount=Number(document.getElementById('amount').value);
+const description=document.getElementById('description').value.trim();
+
+if(!Number.isFinite(amount)||amount<=0){
+alert('Введите правильную сумму');
+return;
+}
+
+operations.unshift({
+id:Date.now(),
+type,
+amount,
+description:description || 'Без описания',
+date:new Date().toLocaleDateString('ru-RU')
+});
+
+document.getElementById('amount').value='';
+document.getElementById('description').value='';
+save();
+}
+
+function removeOperation(id){
+if(confirm('Удалить эту операцию?')){
+operations=operations.filter(item=>item.id!==id);
+save();
+}
+}
+
+function render(){
+let income=0;
+let expense=0;
+
+operations.forEach(item=>{
+if(item.type==='income') income+=item.amount;
+else expense+=item.amount;
+});
+
+document.getElementById('income').textContent=income.toLocaleString('ru-RU')+' ₽';
+document.getElementById('expense').textContent=expense.toLocaleString('ru-RU')+' ₽';
+document.getElementById('profit').textContent=(income-expense).toLocaleString('ru-RU')+' ₽';
+
+const history=document.getElementById('history');
+
+if(operations.length===0){
+history.innerHTML='<div class="empty">Операций пока нет</div>';
+return;
+}
+
+history.innerHTML=operations.map(item=>`
+<div class="operation">
+<div>
+<strong>${item.description.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong>
+<small>${item.date} · ${item.type==='income'?'Доход':'Расход'}</small>
+</div>
+<div style="text-align:right">
+<strong class="${item.type==='income'?'green':'red'}">${item.type==='income'?'+':'−'}${item.amount.toLocaleString('ru-RU')} ₽</strong>
+<br><button class="delete" onclick="removeOperation(${item.id})">Удалить</button>
+</div>
+</div>
+`).join('');
+}
+
+render();
+</script>
+
 </body>
 </html>
