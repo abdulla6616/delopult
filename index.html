@@ -269,6 +269,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="metric-value" id="todayProfit">0 ₽</div>
 </div>
       <div class="card">
+  <div class="metric-label">Прибыль за неделю</div>
+  <div class="metric-value" id="weekProfit">0 ₽</div>
+</div>
+      <div class="card">
         <div class="metric-label">Операций</div>
         <div class="metric-value" id="operationCount">0</div>
       </div>
@@ -474,6 +478,22 @@ operations.forEach(item=>{
 });
 const todayProfit=todayIncome-todayExpense;
   document.getElementById('todayProfit').textContent=money(todayProfit);
+  const weekStart=new Date();
+weekStart.setHours(0,0,0,0);
+const day=weekStart.getDay();
+const diff=day===0?6:day-1;
+weekStart.setDate(weekStart.getDate()-diff);
+
+let weekIncome=0,weekExpense=0;
+operations.forEach(item=>{
+  const date=new Date(item.created_at);
+  if(date>=weekStart){
+    if(item.type==='income')weekIncome+=Number(item.amount);
+    else weekExpense+=Number(item.amount);
+  }
+});
+const weekProfit=weekIncome-weekExpense;
+  document.getElementById('weekProfit').textContent=money(weekProfit);
   document.getElementById('profit').textContent=money(profit);
   document.getElementById('income').textContent=money(income);
   document.getElementById('expense').textContent=money(expense);
