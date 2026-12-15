@@ -460,7 +460,16 @@ function render(){
       if(item.type==='income')monthIncome+=amount;else monthExpense+=amount;
     }
   });
-  const profit=income-expense;
+  const profit=income-expense;const today=new Date();
+let todayIncome=0,todayExpense=0;
+operations.forEach(item=>{
+  const date=new Date(item.created_at);
+  if(date.toDateString()===today.toDateString()){
+    if(item.type==='income')todayIncome+=Number(item.amount);
+    else todayExpense+=Number(item.amount);
+  }
+});
+const todayProfit=todayIncome-todayExpense;
   document.getElementById('profit').textContent=money(profit);
   document.getElementById('income').textContent=money(income);
   document.getElementById('expense').textContent=money(expense);
