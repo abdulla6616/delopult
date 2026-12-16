@@ -3,10 +3,14 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101311">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0D1D1D">
 <title>ДелоПульт</title>
-<style>/* НОВЫЙ ДИЗАЙН ДЕЛОПУЛЬТ */
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
 :root{
   --bg:#0D1D1D;
   --panel:#142A29;
@@ -16,733 +20,569 @@
   --muted:#91AAA5;
   --green:#58C8B5;
   --red:#FF7180;
-  --accent:#58C8B5;
-  --blue:#58C8B5;
-}
-
-body{
-  background:
-    radial-gradient(ellipse at 50% 20%,#17433B 0%,transparent 55%),
-    #0D1D1D;
-  color:var(--text);
-  font-family:Arial,sans-serif;
-}
-
-header{
-  padding:25px 20px;
-}
-
-.logo span{
-  background:linear-gradient(100deg,#58C8B5,#8CE0CA);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
-}
-
-.avatar{
-  background:linear-gradient(135deg,#285B53,#397D70);
-  box-shadow:none;
-  border-radius:50%;
-}
-
-.card{
-  background:linear-gradient(145deg,#193431,#142A29);
-  border:1px solid #28504C;
-  border-radius:22px;
-  box-shadow:none;
-}
-
-.balance{
-  background:linear-gradient(140deg,#1B403B,#17332F);
-  border:1px solid #39776B;
-  border-radius:28px;
-  box-shadow:none;
-}
-
-.balance-label,
-.balance-bottom small{
-  color:#A8C6BE;
-}
-
-.action{
-  background:#58C8B5;
-  color:#102522;
-  border:0;
-  border-radius:16px;
-  box-shadow:none;
-}
-
-.secondary{
-  background:#39252D;
-  color:#FF8998;
-  border:1px solid #75404C;
-}
-
-input,select{
-  background:#102523;
-  border:1px solid #28504C;
-  border-radius:14px;
-  color:var(--text);
-}
-
-input:focus,select:focus{
-  border-color:#58C8B5;
-  box-shadow:0 0 0 3px #58C8B522;
-}
-
-.link{
-  color:#58C8B5;
-}
-
-.bottom-nav{
-  background:#102523F5;
-  border-top:1px solid #28504C;
-}
-
-.nav-btn.active,
-.nav-btn.active b{
-  color:#58C8B5;
-  text-shadow:none;
-}
-
-.bar-bg{
-  background:#29433F;
-}
-
-.auth-card{
-  background:#142A29;
-  border:1px solid #28504C;
-  box-shadow:none;
-}
-
-
-:root{
-  --bg:#0B1220;
-  --panel:#151F32;
-  --panel2:#1D2B43;
-  --border:#2B3B56;
-  --text:#F4F7FF;
-  --muted:#91A2BD;
-  --green:#42DDA5;
-  --red:#FF647F;
-  --accent:#55A5FF;
-  --blue:#287BFA;
+  --radius:20px;
 }
 *{box-sizing:border-box}
 body{
   margin:0;
-  background:
-    radial-gradient(ellipse at 85% 0%,#193D7040,transparent 38%),
-    var(--bg);
+  background:var(--bg);
   color:var(--text);
-  font-family:Arial,sans-serif;
-  padding:0 0 90px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding-bottom:100px;
 }
 button,input,select{font:inherit}
-button{cursor:pointer;transition:.2s}
-button:active{transform:scale(.98)}
+button{cursor:pointer}
+.app{max-width:620px;margin:auto;padding:20px 16px}
 header{
-  padding:25px 20px 19px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:26px
 }
-.logo{
-  font-size:24px;
-  font-weight:800;
-  letter-spacing:-.8px;
+.logo{font-size:23px;font-weight:800;letter-spacing:-.7px}
+.logo span{color:var(--green)}
+.user-icon{
+  width:42px;height:42px;border-radius:14px;
+  background:var(--panel2);display:grid;place-items:center;
+  color:var(--green);font-weight:700
 }
-.logo span{
-  background:linear-gradient(100deg,#58B7FF,#3977FF,#A17AFF);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
+.hello{font-size:14px;color:var(--muted);margin-bottom:5px}
+h1{font-size:27px;margin:0 0 22px;letter-spacing:-.7px}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:15px;margin:0}
+.profit-card{
+  background:linear-gradient(135deg,#1B4641,#16332F);
+  border:1px solid #32665D;border-radius:24px;
+  padding:23px;margin-bottom:16px;
+  box-shadow:0 12px 35px #0002
 }
-.sub{font-size:12px;color:var(--muted);margin-top:5px}
-.avatar{
-  width:42px;height:42px;border-radius:15px;
-  display:grid;place-items:center;
-  background:linear-gradient(135deg,#286DE0,#674BCE);
-  color:white;font-weight:bold;
-  box-shadow:0 5px 20px #286DE044;
-}
-main{padding:0 16px;max-width:650px;margin:auto}
-.page{display:none}
-.page.active{display:block}
-.hello{font-size:14px;color:var(--muted);margin:10px 4px 17px}
-.balance{
-  background:
-    radial-gradient(circle at 90% 10%,#73C9FF55,transparent 35%),
-    linear-gradient(125deg,#174A91,#235FC1 48%,#513FAD);
-  border:1px solid #6BAAFF66;
-  border-radius:23px;
-  padding:23px;
-  margin-bottom:15px;
-  position:relative;
-  overflow:hidden;
-  box-shadow:0 12px 35px #1769D52C;
-}
-.balance:after{
-  content:"";
-  position:absolute;
-  width:190px;height:190px;
-  border:1px solid #ffffff25;
-  border-radius:50%;
-  right:-75px;top:-95px;
-  box-shadow:0 0 0 22px #ffffff08,0 0 0 44px #ffffff05;
-}
-.balance-label{color:#D1E5FF;font-size:13px}
-.balance-value{
-  font-size:34px;font-weight:800;
-  margin:13px 0 20px;
-  letter-spacing:-1px;
-  position:relative;z-index:1;
-  overflow-wrap:anywhere;
-}
-.balance-bottom{display:flex;gap:28px;position:relative;z-index:1}
-.balance-bottom small{
-  display:block;color:#C6DCFF;
-  font-size:11px;margin-bottom:6px
-}
-.balance-bottom strong{font-size:14px;color:#fff}
+.profit-label{font-size:13px;color:#B5D2CC}
+.profit-number{font-size:36px;font-weight:800;margin:10px 0}
+.profit-note{font-size:12px;color:#B5D2CC}
 .grid{
   display:grid;grid-template-columns:1fr 1fr;
-  gap:12px;margin-bottom:18px
+  gap:12px;margin-bottom:25px
 }
 .card{
-  background:linear-gradient(145deg,#19263B,#131E30);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:17px;margin-bottom:13px;
-  box-shadow:0 5px 18px #00000012;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:18px;padding:17px;min-width:0
 }
-.metric-label{font-size:12px;color:var(--muted);margin-bottom:12px}
-.metric-value{font-size:20px;font-weight:750}
+.metric-label{font-size:12px;color:var(--muted);margin-bottom:10px}
+.metric-value{font-size:21px;font-weight:750;overflow-wrap:anywhere}
 .green{color:var(--green)}
 .red{color:var(--red)}
 .section-head{
-  display:flex;justify-content:space-between;
-  align-items:center;margin:25px 3px 13px
+  display:flex;align-items:center;
+  justify-content:space-between;margin:26px 0 14px
 }
-h2{font-size:18px;margin:0}
-.link{
-  border:0;background:none;color:#65AEFF;
-  font-size:12px;padding:5px
+.small-btn{
+  border:0;background:transparent;color:var(--green);
+  font-size:13px;padding:6px
 }
-.action{
-  width:100%;border:1px solid #70B5FF66;
-  border-radius:14px;padding:16px;
-  background:linear-gradient(110deg,#2366D5,#328EF5,#6657D9);
-  background-size:180% 180%;
-  color:#fff;font-weight:800;
-  box-shadow:0 6px 20px #287BFA30;
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.action-btn{
+  border:1px solid var(--border);border-radius:16px;
+  padding:16px 10px;background:var(--panel);
+  color:var(--text);font-weight:650
 }
-.action:hover{filter:brightness(1.12)}
-.secondary{
-  background:linear-gradient(120deg,#762D4C,#4C294D);
-  color:#fff;border:1px solid #B44B7966;
-  box-shadow:none;
-}
-input,select{
-  width:100%;padding:14px;
-  border:1px solid var(--border);
-  border-radius:12px;
-  background:#101A2B;color:var(--text);
-  margin:7px 0 15px;outline:none;
-}
-input:focus,select:focus{
-  border-color:#579DFF;
-  box-shadow:0 0 0 3px #398BFF20;
-}
-input::placeholder{color:#71829C}
-label{font-size:12px;color:var(--muted)}
+.action-btn span{display:block;font-size:23px;margin-bottom:8px}
+.action-btn.income{border-color:#32665D}
+.action-btn.expense{border-color:#653B45}
 .operation{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:10px;
-  padding:15px 2px;
-  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  padding:14px 0;border-bottom:1px solid var(--border)
 }
-.operation:last-child{border-bottom:0}
-.op-title{font-size:14px;font-weight:700;overflow-wrap:anywhere}
-.op-date{font-size:11px;color:var(--muted);margin-top:6px}
-.op-amount{font-size:14px;font-weight:750;text-align:right;white-space:nowrap}
-.delete{
-  border:1px solid #FF647F40;
-  background:#69283B66;color:#FF8498;
-  padding:7px 9px;border-radius:8px;
-  font-size:11px;margin-top:7px
+.op-icon{
+  width:42px;height:42px;border-radius:13px;
+  background:var(--panel2);display:grid;place-items:center;
+  font-size:18px;flex-shrink:0
 }
-.empty{text-align:center;color:var(--muted);padding:25px 10px;font-size:13px}
-.message{
-  padding:12px;border-radius:10px;
-  background:var(--panel2);color:var(--text);
-  font-size:13px;margin:12px 0;white-space:pre-wrap
+.op-info{flex:1;min-width:0}
+.op-title{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis}
+.op-date{font-size:11px;color:var(--muted);margin-top:5px}
+.op-amount{font-weight:750;font-size:14px;white-space:nowrap}
+.empty{
+  text-align:center;color:var(--muted);
+  padding:30px 10px;font-size:13px
 }
-.hidden{display:none!important}
+.page{display:none}
+.page.active{display:block}
 .bottom-nav{
   position:fixed;bottom:0;left:0;right:0;
-  background:#101A2BF2;
+  background:#102322f5;backdrop-filter:blur(15px);
   border-top:1px solid var(--border);
   display:flex;justify-content:space-around;
-  padding:10px 5px 17px;
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-  z-index:5;
+  padding:10px 4px calc(10px + env(safe-area-inset-bottom));
+  z-index:5
 }
 .nav-btn{
-  border:0;background:none;color:var(--muted);
-  display:flex;flex-direction:column;
-  align-items:center;gap:5px;
-  font-size:10px;min-width:60px;padding:5px;
-  border-radius:12px;
+  background:none;border:0;color:var(--muted);
+  font-size:10px;display:flex;flex-direction:column;
+  align-items:center;gap:5px;min-width:65px
 }
-.nav-btn b{font-size:20px;font-weight:400}
-.nav-btn.active{
-  color:#70B8FF;
-  text-shadow:0 0 15px #398BFF70;
+.nav-btn .nav-icon{font-size:21px}
+.nav-btn.active{color:var(--green)}
+.modal{
+  display:none;position:fixed;inset:0;
+  background:#0009;z-index:10;
+  align-items:flex-end;justify-content:center
 }
-.nav-btn.active b{
-  color:#70B8FF;
+.modal.show{display:flex}
+.modal-content{
+  width:100%;max-width:620px;background:var(--panel);
+  border:1px solid var(--border);border-radius:25px 25px 0 0;
+  padding:24px 18px calc(25px + env(safe-area-inset-bottom))
 }
-.bar-row{margin:17px 0}
-.bar-label{
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.close{
+  background:var(--panel2);color:var(--text);
+  border:0;border-radius:10px;width:35px;height:35px;font-size:20px
+}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+.field input,.field select{
+  width:100%;padding:15px;border-radius:13px;
+  background:#0D1D1D;color:var(--text);
+  border:1px solid var(--border);outline:none
+}
+.primary{
+  width:100%;padding:16px;border:0;border-radius:14px;
+  background:var(--green);color:#08211D;font-weight:800;
+  margin-top:5px
+}
+.secondary{
+  width:100%;padding:14px;border:1px solid var(--border);
+  border-radius:14px;background:var(--panel2);
+  color:var(--text);margin-top:10px
+}
+.periods{display:flex;gap:8px;margin-bottom:15px}
+.periods button{
+  flex:1;padding:10px 5px;border-radius:11px;
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--muted);font-size:12px
+}
+.periods button.active{
+  background:var(--panel2);color:var(--green);
+  border-color:var(--green)
+}
+.report-row{
   display:flex;justify-content:space-between;
-  font-size:12px;margin-bottom:8px
+  padding:15px 0;border-bottom:1px solid var(--border);
+  font-size:14px
 }
-.bar-bg{
-  height:9px;background:#293850;
-  border-radius:20px;overflow:hidden
-}
-.bar-fill{height:100%;border-radius:20px}
-.auth-wrap{max-width:430px;margin:40px auto;padding:20px}
+.auth-wrap{max-width:420px;margin:12vh auto;padding:20px}
 .auth-card{
-  background:linear-gradient(145deg,#1B2A42,#121D30);
-  border:1px solid var(--border);
-  padding:22px;border-radius:22px;
-  box-shadow:0 12px 35px #00000025;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:22px;padding:23px
 }
-.auth-card h2{margin-bottom:20px}
-.profile-email{
-  overflow-wrap:anywhere;
-  font-size:14px;margin:12px 0;color:#6DB4FF
-}
-button:disabled{opacity:.55;cursor:not-allowed}
-@media(max-width:380px){
-  .balance-value{font-size:29px}
-  .card{padding:14px}
-  .nav-btn{min-width:52px}
-} .period-switch{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:8px;
-  margin:14px 0;
-}
-
-.period-switch button{
-  background:#191e2b;
-  color:#aeb8cc;
-  border:1px solid #2b3447;
-  border-radius:12px;
-  padding:12px 4px;
-  font-size:12px;
-  font-weight:600;
-}
-
-.period-switch button:focus,
-.period-switch button:active{
-  background:#2563eb;
-  color:#fff;
-  border-color:#3b82f6;
-} .period-switch button.active{
-  background:#2563eb;
-  color:#fff;
-  border-color:#3b82f6;
-  box-shadow:0 0 12px rgba(37,99,235,.35);
-}.period-switch button.active{
-  background:#2563eb;
-  color:#fff;
-  border-color:#3b82f6;
-  box-shadow:0 0 12px rgba(37,99,235,.35);
-}.period-switch button.active{
-  background:#2563eb;
-  color:#fff;
-  border-color:#3b82f6;
-  box-shadow:0 0 12px rgba(37,99,235,.35);
-}
+.auth-card h1{margin-bottom:8px}
+.auth-sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+.status{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+.profile-line{padding:16px 0;border-bottom:1px solid var(--border);font-size:14px}
+.danger{color:var(--red)}
+button:disabled{opacity:.5}
 </style>
 </head>
+
 <body>
 
-<header>
-  <div>
-    <div class="logo">Дело<span>Пульт</span></div>
-    <div class="sub">Управление твоим бизнесом</div>
-  </div>
-  <div class="avatar" id="avatar">Д</div>
-</header>
-
-<div id="auth" class="auth-wrap">
+<div id="authScreen" class="auth-wrap" style="display:none">
   <div class="auth-card">
-    <h2 id="authTitle">Вход в ДелоПульт</h2>
-    <label>Электронная почта</label>
-    <input id="email" type="email" placeholder="name@example.com" autocomplete="email">
-    <label>Пароль</label>
-    <input id="password" type="password" placeholder="Не менее 6 символов" autocomplete="current-password">
-    <button class="action" onclick="signIn()">Войти</button>
-    <button class="action secondary" style="margin-top:9px" onclick="signUp()">Создать аккаунт</button>
-    <div id="authMessage" class="message hidden"></div>
+    <div class="logo">Дело<span>Пульт</span></div>
+    <h1 id="authTitle" style="margin-top:25px">Вход</h1>
+    <div class="auth-sub">Управляй доходами и расходами в одном месте</div>
+    <div class="field">
+      <label>Электронная почта</label>
+      <input id="email" type="email" placeholder="name@example.com">
+    </div>
+    <div class="field">
+      <label>Пароль</label>
+      <input id="password" type="password" placeholder="Введите пароль">
+    </div>
+    <button class="primary" id="authButton" onclick="authAction()">Войти</button>
+    <button class="secondary" id="authSwitch" onclick="toggleAuth()">Создать аккаунт</button>
+    <div class="status" id="authStatus"></div>
   </div>
 </div>
 
-<div id="app" class="hidden">
-<main>
+<div id="mainApp" style="display:none">
+<div class="app">
+  <header>
+    <div class="logo">Дело<span>Пульт</span></div>
+    <div class="user-icon" id="avatar">Д</div>
+  </header>
 
   <section id="homePage" class="page active">
-    <div class="hello" id="hello">Твоя финансовая картина</div>
+    <div class="hello">Твой бизнес под контролем</div>
+    <h1>Главная</h1>
 
-    <div class="balance">
-      <div class="balance-label">Чистая прибыль</div>
-      <div class="balance-value" id="profit">0 ₽</div>
-      <div class="balance-bottom">
-        <div><small>Доходы</small><strong id="income" class="green">0 ₽</strong></div>
-        <div><small>Расходы</small><strong id="expense" class="red">0 ₽</strong></div>
+    <div class="profit-card">
+      <div class="profit-label">Чистая прибыль за месяц</div>
+      <div class="profit-number" id="monthProfit">0 ₽</div>
+      <div class="profit-note">Доходы минус расходы</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="metric-label">Доходы за месяц</div>
+        <div class="metric-value green" id="monthIncome">0 ₽</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Расходы за месяц</div>
+        <div class="metric-value red" id="monthExpense">0 ₽</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Прибыль за сегодня</div>
+        <div class="metric-value" id="todayProfit">0 ₽</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Прибыль за неделю</div>
+        <div class="metric-value" id="weekProfit">0 ₽</div>
       </div>
     </div>
 
-    <div class="grid"> <div class="card">
-  <div class="metric-label">Прибыль за сегодня</div>
-  <div class="metric-value" id="todayProfit">0 ₽</div>
-</div>
-      <div class="card">
-  <div class="metric-label">Прибыль за неделю</div>
-        <div class="card">
-  <div class="metric-label">Прибыль за месяц</div>
-  <div class="metric-value" id="monthProfit">0 ₽</div>
-</div>
-  <div class="metric-value" id="weekProfit">0 ₽</div>
-</div>
-      <div class="card">
-        <div class="metric-label">Операций</div>
-        <div class="metric-value" id="operationCount">0</div>
-      </div>
-      <
+    <div class="section-head"><h2>Быстрое действие</h2></div>
+    <div class="actions">
+      <button class="action-btn income" onclick="openModal('income')">
+        <span class="green">＋</span>Добавить доход
+      </button>
+      <button class="action-btn expense" onclick="openModal('expense')">
+        <span class="red">－</span>Добавить расход
+      </button>
     </div>
-
-    <button class="action" onclick="openAdd()">＋ Добавить операцию</button>
 
     <div class="section-head">
       <h2>Последние операции</h2>
-      <button class="link" onclick="showPage('operationsPage','operations')">Все операции →</button>
+      <button class="small-btn" onclick="showPage('operations')">Все операции →</button>
     </div>
-    <div class="card" id="recentHistory"></div>
+    <div id="recentOperations"></div>
   </section>
 
   <section id="operationsPage" class="page">
-    <div class="section-head"><h2>Операции</h2></div>
-    <div class="card">
-      <label>Тип операции</label>
-      <select id="type">
-        <option value="income">Доход</option>
-        <option value="expense">Расход</option>
-      </select>
-      <label>Сумма в рублях</label>
-      <input id="amount" type="number" placeholder="Например, 1500" min="0.01" step="0.01">
-      <label>Описание</label>
-      <input id="description" type="text" placeholder="Например, шиномонтаж">
-      <button class="action" id="addButton" onclick="addOperation()">Сохранить операцию</button>
+    <div class="hello">Все движения денег</div>
+    <h1>Операции</h1>
+    <div class="actions">
+      <button class="action-btn income" onclick="openModal('income')"><span class="green">＋</span>Доход</button>
+      <button class="action-btn expense" onclick="openModal('expense')"><span class="red">－</span>Расход</button>
     </div>
     <div class="section-head"><h2>История</h2></div>
-    <div class="card" id="history"></div>
+    <div id="allOperations"></div>
   </section>
 
   <section id="reportsPage" class="page">
-    <div class="section-head"><h2>Отчёты</h2></div>
-    <div class="period-switch">
-  <button data-period="today" onclick="setReportPeriod('today')">Сегодня</button>
-  <button data-period="week" onclick="setReportPeriod('week')">Неделя</button>
-  <button data-period="month" onclick="setReportPeriod('month')">Месяц</button>
-  <button data-period="all" onclick="setReportPeriod('all')">Всё время</button>
-</div>
-    <div class="card">
-      <div class="metric-label">Результат за текущий месяц</div>
-      <div class="metric-value" id="reportProfit">0 ₽</div>
-      <div class="bar-row">
-        <div class="bar-label"><span>Доходы</span><strong id="reportIncome">0 ₽</strong></div>
-        <div class="bar-bg"><div id="incomeBar" class="bar-fill" style="background:var(--green);width:0%"></div></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-label"><span>Расходы</span><strong id="reportExpense">0 ₽</strong></div>
-        <div class="bar-bg"><div id="expenseBar" class="bar-fill" style="background:var(--red);width:0%"></div></div>
-      </div>
+    <div class="hello">Анализ твоих финансов</div>
+    <h1>Отчёты</h1>
+    <div class="periods">
+      <button class="active" onclick="setReportPeriod('week',this)">Неделя</button>
+      <button onclick="setReportPeriod('month',this)">Месяц</button>
+      <button onclick="setReportPeriod('all',this)">Всё время</button>
+    </div>
+    <div class="profit-card">
+      <div class="profit-label">Чистая прибыль</div>
+      <div class="profit-number" id="reportProfit">0 ₽</div>
+      <div class="profit-note">За выбранный период</div>
     </div>
     <div class="card">
-      <div class="metric-label">Всего операций за месяц</div>
-      <div class="metric-value" id="reportCount">0</div>
+      <div class="report-row"><span>Доходы</span><strong class="green" id="reportIncome">0 ₽</strong></div>
+      <div class="report-row"><span>Расходы</span><strong class="red" id="reportExpense">0 ₽</strong></div>
+      <div class="report-row"><span>Количество операций</span><strong id="reportCount">0</strong></div>
     </div>
   </section>
 
   <section id="profilePage" class="page">
-    <div class="section-head"><h2>Профиль</h2></div>
+    <div class="hello">Настройки аккаунта</div>
+    <h1>Профиль</h1>
     <div class="card">
-      <div class="metric-label">Аккаунт</div>
-      <div class="profile-email" id="profileEmail"></div>
-      <div class="metric-label">Сервис</div>
-      <div class="op-title">ДелоПульт</div>
-      <div class="op-date">Система управления бизнесом</div>
+      <div class="profile-line">Аккаунт: <strong id="profileEmail">—</strong></div>
+      <div class="profile-line">Приложение: <strong>ДелоПульт</strong></div>
+      <div class="profile-line">Хранилище: <strong class="green">Supabase</strong></div>
     </div>
-    <button class="action secondary" onclick="signOut()">Выйти из аккаунта</button>
+    <button class="secondary danger" onclick="logout()">Выйти из аккаунта</button>
   </section>
-
-</main>
+</div>
 
 <nav class="bottom-nav">
-  <button class="nav-btn active" id="nav-home" onclick="showPage('homePage','home')"><b>⌂</b>Главная</button>
-  <button class="nav-btn" id="nav-operations" onclick="showPage('operationsPage','operations')"><b>↕</b>Операции</button>
-  <button class="nav-btn" id="nav-reports" onclick="showPage('reportsPage','reports')"><b>▥</b>Отчёты</button>
-  <button class="nav-btn" id="nav-profile" onclick="showPage('profilePage','profile')"><b>○</b>Профиль</button>
+  <button class="nav-btn active" onclick="showPage('home')"><span class="nav-icon">⌂</span>Главная</button>
+  <button class="nav-btn" onclick="showPage('operations')"><span class="nav-icon">↕</span>Операции</button>
+  <button class="nav-btn" onclick="showPage('reports')"><span class="nav-icon">▥</span>Отчёты</button>
+  <button class="nav-btn" onclick="showPage('profile')"><span class="nav-icon">◉</span>Профиль</button>
 </nav>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div class="modal" id="operationModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content">
+    <div class="modal-top">
+      <h2 id="modalTitle">Добавить доход</h2>
+      <button class="close" onclick="closeModal()">×</button>
+    </div>
+    <div class="field">
+      <label>Сумма, ₽</label>
+      <input id="amount" type="number" min="1" step="0.01" placeholder="Например, 1500">
+    </div>
+    <div class="field">
+      <label>Описание</label>
+      <input id="description" type="text" maxlength="100" placeholder="Например, замена шин">
+    </div>
+    <button class="primary" id="saveButton" onclick="saveOperation()">Сохранить операцию</button>
+  </div>
+</div>
+
 <script>
-const SUPABASE_URL='https://hxdrpyuvdvgbnyvrpwcd.supabase.co';
-const SUPABASE_KEY='sb_publishable_vCxYyc1mnpDZ56df3aj8dA_SoWTzDye';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL = 'https://hxdrpyuvdvgbnyvrpwcd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_vCxYyc1mnpDZ56df3aj8dA_SoWTzDye';
 
-let operations=[];
-let currentUser=null;
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const tg = window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
 
-function money(value){
-  return Number(value||0).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
-}
-function showAuthMessage(message){
-  const box=document.getElementById('authMessage');
-  box.textContent=message;
-  box.classList.remove('hidden');
-}
-async function signUp(){
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
-  if(!email||password.length<6){
-    showAuthMessage('Введите почту и пароль не короче 6 символов.');
-    return;
-  }
-  const {data,error}=await db.auth.signUp({email,password});
-  if(error){showAuthMessage(error.message);return;}
-  if(data.session) await showApp(data.session.user);
-  else showAuthMessage('Аккаунт создан. Проверьте почту и подтвердите регистрацию, затем войдите.');
-}
-async function signIn(){
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
-  if(!email||!password){showAuthMessage('Введите почту и пароль.');return;}
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error){showAuthMessage(error.message);return;}
-  await showApp(data.user);
-}
-async function signOut(){
-  await db.auth.signOut();
-}
-function showPage(page,name){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(page).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('nav-'+name).classList.add('active');
-  window.scrollTo(0,0);
-}
-function openAdd(){
-  showPage('operationsPage','operations');
-  document.getElementById('amount').focus();
-}
-async function showApp(user){
-  currentUser=user;
-  document.getElementById('auth').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
-  document.getElementById('profileEmail').textContent=user.email||'';
-  document.getElementById('avatar').textContent=(user.email||'Д').charAt(0).toUpperCase();
-  await loadOperations();
-}
-async function loadOperations(){
-  const {data,error}=await db.from('transactions').select('*').order('created_at',{ascending:false});
-  if(error){alert('Не удалось загрузить операции: '+error.message);return;}
-  operations=data||[];
-  render();
-}
-async function addOperation(){
-  if(!currentUser)return;
-  const type=document.getElementById('type').value;
-  const amount=Number(document.getElementById('amount').value);
-  const description=document.getElementById('description').value.trim();
-  if(!Number.isFinite(amount)||amount<=0){alert('Введите правильную сумму');return;}
-  const button=document.getElementById('addButton');
-  button.disabled=true;
-  const {error}=await db.from('transactions').insert({
-    user_id:currentUser.id,type,amount,
-    description:description||'Без описания'
+let currentUser = null;
+let transactions = [];
+let operationType = 'income';
+let authMode = 'login';
+let reportPeriod = 'week';
+
+const money = n => new Intl.NumberFormat('ru-RU',{
+  maximumFractionDigits:2
+}).format(Number(n)||0)+' ₽';
+
+const dateOf = x => new Date(x.created_at);
+const startOfDay = d => new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const monday = d => {
+  const x=startOfDay(d);
+  x.setDate(x.getDate()-(x.getDay()+6)%7);
+  return x;
+};
+const isSameDay = (a,b) => a.toDateString()===b.toDateString();
+
+function totals(list){
+  let income=0,expense=0;
+  list.forEach(x=>{
+    if(x.type==='income')income+=Number(x.amount);
+    else expense+=Number(x.amount);
   });
-  button.disabled=false;
-  if(error){alert('Ошибка сохранения: '+error.message);return;}
-  document.getElementById('amount').value='';
-  document.getElementById('description').value='';
-  await loadOperations();
+  return {income,expense,profit:income-expense};
 }
-async function removeOperation(id){
-  if(!confirm('Удалить эту операцию?'))return;
-  const {error}=await db.from('transactions').delete().eq('id',id);
-  if(error){alert('Ошибка удаления: '+error.message);return;}
-  await loadOperations();
-}
-function escapeHTML(value){
-  return String(value??'').replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-function operationHTML(item){
-  const isIncome=item.type==='income';
-  const date=new Date(item.created_at).toLocaleDateString('ru-RU');
-  return `<div class="operation">
-    <div><div class="op-title">${escapeHTML(item.description||'Без описания')}</div>
-    <div class="op-date">${date} · ${isIncome?'Доход':'Расход'}</div></div>
-    <div><div class="op-amount ${isIncome?'green':'red'}">${isIncome?'+':'−'}${money(item.amount)}</div>
-    <button class="delete" onclick="removeOperation('${item.id}')">Удалить</button></div>
-  </div>`;
+
+function inRange(x,start,end){
+  const d=dateOf(x);
+  return d>=start && d<end;
 }
 
 function render(){
-  let income=0,expense=0,monthIncome=0,monthExpense=0,monthCount=0;
   const now=new Date();
+  const today=startOfDay(now);
+  const tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);
+  const week=monday(now);
+  const month=new Date(now.getFullYear(),now.getMonth(),1);
+  const nextMonth=new Date(now.getFullYear(),now.getMonth()+1,1);
 
-  operations.forEach(item=>{
-    const amount=Number(item.amount);
-    const date=new Date(item.created_at);
+  const t=totals(transactions.filter(x=>inRange(x,month,nextMonth)));
+  const td=totals(transactions.filter(x=>inRange(x,today,tomorrow)));
+  const w=totals(transactions.filter(x=>inRange(x,week,tomorrow)));
 
-    if(item.type==='income')income+=amount;
-    else expense+=amount;
+  document.getElementById('monthProfit').textContent=money(t.profit);
+  document.getElementById('monthIncome').textContent=money(t.income);
+  document.getElementById('monthExpense').textContent=money(t.expense);
+  document.getElementById('todayProfit').textContent=money(td.profit);
+  document.getElementById('weekProfit').textContent=money(w.profit);
 
-    if(date.getMonth()===now.getMonth()&&date.getFullYear()===now.getFullYear()){
-      monthCount++;
-      if(item.type==='income')monthIncome+=amount;
-      else monthExpense+=amount;
-    }
-  });
+  document.getElementById('todayProfit').className='metric-value '+(td.profit>=0?'green':'red');
+  document.getElementById('weekProfit').className='metric-value '+(w.profit>=0?'green':'red');
+  document.getElementById('monthProfit').style.color=t.profit>=0?'#EDF7F5':'#FF9AA5';
 
-  const profit=income-expense;
-  const today=new Date();
-  let todayIncome=0,todayExpense=0;
-
-  operations.forEach(item=>{
-    const date=new Date(item.created_at);
-    if(date.toDateString()===today.toDateString()){
-      if(item.type==='income')todayIncome+=Number(item.amount);
-      else todayExpense+=Number(item.amount);
-    }
-  });
-
-  const todayProfit=todayIncome-todayExpense;
-  document.getElementById('todayProfit').textContent=money(todayProfit);
-
-  const weekStart=new Date();
-  weekStart.setHours(0,0,0,0);
-  const day=weekStart.getDay();
-  const diff=day===0?6:day-1;
-  weekStart.setDate(weekStart.getDate()-diff);
-
-  let weekIncome=0,weekExpense=0;
-  operations.forEach(item=>{
-    const date=new Date(item.created_at);
-    if(date>=weekStart){
-      if(item.type==='income')weekIncome+=Number(item.amount);
-      else weekExpense+=Number(item.amount);
-    }
-  });
-
-  const weekProfit=weekIncome-weekExpense;
-  document.getElementById('weekProfit').textContent=money(weekProfit);
-
-  document.getElementById('profit').textContent=money(profit);
-  document.getElementById('income').textContent=money(income);
-  document.getElementById('expense').textContent=money(expense);
-  document.getElementById('operationCount').textContent=operations.length;
-  document.getElementById('monthProfit').textContent=money(monthIncome-monthExpense);
-
-  let reportIncome=monthIncome;
-  let reportExpense=monthExpense;
-  let reportCount=monthCount;
-  let periodLabel='текущий месяц';
-
-  const period=window.reportPeriod||'month';
-  const startOfDay=new Date();
-  startOfDay.setHours(0,0,0,0);
-
-  if(period==='today'){
-    reportIncome=todayIncome;
-    reportExpense=todayExpense;
-    reportCount=operations.filter(item=>new Date(item.created_at).toDateString()===today.toDateString()).length;
-    periodLabel='сегодня';
-  }else if(period==='week'){
-    reportIncome=weekIncome;
-    reportExpense=weekExpense;
-    reportCount=operations.filter(item=>new Date(item.created_at)>=weekStart).length;
-    periodLabel='текущую неделю';
-  }else if(period==='all'){
-    reportIncome=income;
-    reportExpense=expense;
-    reportCount=operations.length;
-    periodLabel='за всё время';
-  }
-
-  document.getElementById('reportProfit').textContent=money(reportIncome-reportExpense);
-  document.getElementById('reportIncome').textContent=money(reportIncome);
-  document.getElementById('reportExpense').textContent=money(reportExpense);
-  document.getElementById('reportCount').textContent=reportCount;
-
-  const reportTitle=document.querySelector('#reportsPage .card .metric-label');
-  if(reportTitle)reportTitle.textContent='Результат за '+periodLabel;
-
-  const total=reportIncome+reportExpense;
-  document.getElementById('incomeBar').style.width=(total?reportIncome/total*100:0)+'%';
-  document.getElementById('expenseBar').style.width=(total?reportExpense/total*100:0)+'%';
-
-  document.getElementById('history').innerHTML=operations.length?operations.map(operationHTML).join(''):'<div class="empty">Операций пока нет</div>';
-  document.getElementById('recentHistory').innerHTML=operations.length?operations.slice(0,5).map(operationHTML).join(''):'<div class="empty">Операций пока нет</div>';
+  renderOperations();
+  renderReport();
 }
 
-function setReportPeriod(period){
-  window.reportPeriod=period;
-
-  document.querySelectorAll('.period-switch button').forEach(button=>{
-    button.classList.remove('active');
+function operationHTML(x){
+  const income=x.type==='income';
+  const date=dateOf(x).toLocaleString('ru-RU',{
+    day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'
   });
+  return `<div class="operation">
+    <div class="op-icon">${income?'↗':'↘'}</div>
+    <div class="op-info">
+      <div class="op-title">${escapeHTML(x.description|| (income?'Доход':'Расход'))}</div>
+      <div class="op-date">${date}</div>
+    </div>
+    <div class="op-amount ${income?'green':'red'}">${income?'+':'−'}${money(x.amount)}</div>
+    <button class="small-btn danger" onclick="deleteOperation('${x.id}')">×</button>
+  </div>`;
+}
 
-  document.querySelectorAll('.period-switch button').forEach(button=>{
-    if(button.dataset.period===period){
-      button.classList.add('active');
-    }
-  });
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
 
+function renderOperations(){
+  const recent=transactions.slice(0,5);
+  document.getElementById('recentOperations').innerHTML=
+    recent.length?recent.map(operationHTML).join(''):'<div class="empty">Операций пока нет</div>';
+  document.getElementById('allOperations').innerHTML=
+    transactions.length?transactions.map(operationHTML).join(''):'<div class="empty">Операций пока нет</div>';
+}
+
+function renderReport(){
+  const now=new Date();
+  let list=transactions;
+  if(reportPeriod==='week'){
+    const start=monday(now);
+    list=transactions.filter(x=>dateOf(x)>=start);
+  }else if(reportPeriod==='month'){
+    const start=new Date(now.getFullYear(),now.getMonth(),1);
+    const end=new Date(now.getFullYear(),now.getMonth()+1,1);
+    list=transactions.filter(x=>inRange(x,start,end));
+  }
+  const t=totals(list);
+  document.getElementById('reportProfit').textContent=money(t.profit);
+  document.getElementById('reportIncome').textContent=money(t.income);
+  document.getElementById('reportExpense').textContent=money(t.expense);
+  document.getElementById('reportCount').textContent=list.length;
+}
+
+function setReportPeriod(period,button){
+  reportPeriod=period;
+  document.querySelectorAll('.periods button').forEach(x=>x.classList.remove('active'));
+  button.classList.add('active');
+  renderReport();
+}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById(name+'Page').classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  const index={home:0,operations:1,reports:2,profile:3}[name];
+  document.querySelectorAll('.nav-btn')[index].classList.add('active');
+}
+
+function openModal(type){
+  operationType=type;
+  document.getElementById('modalTitle').textContent=
+    type==='income'?'Добавить доход':'Добавить расход';
+  document.getElementById('amount').value='';
+  document.getElementById('description').value='';
+  document.getElementById('operationModal').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('operationModal').classList.remove('show');
+}
+
+async function saveOperation(){
+  const amount=Number(document.getElementById('amount').value);
+  const description=document.getElementById('description').value.trim();
+  const button=document.getElementById('saveButton');
+
+  if(!amount||amount<=0){alert('Введи корректную сумму');return;}
+  button.disabled=true;
+  button.textContent='Сохраняем...';
+
+  const {data,error}=await db.from('transactions').insert([{
+    user_id:currentUser.id,
+    type:operationType,
+    amount,
+    description:description|| (operationType==='income'?'Доход':'Расход')
+  }]).select();
+
+  button.disabled=false;
+  button.textContent='Сохранить операцию';
+
+  if(error){alert('Ошибка сохранения: '+error.message);return;}
+  if(data)transactions.unshift(...data);
+  closeModal();
   render();
 }
 
-let authRequestInProgress=false;
-db.auth.onAuthStateChange((event,session)=>{
-  if(session&&!currentUser&&!authRequestInProgress){
-    authRequestInProgress=true;
-    setTimeout(async()=>{
-      await showApp(session.user);
-      authRequestInProgress=false;
-    },0);
+async function deleteOperation(id){
+  if(!confirm('Удалить эту операцию?'))return;
+  const {error}=await db.from('transactions').delete().eq('id',id).eq('user_id',currentUser.id);
+  if(error){alert('Не удалось удалить: '+error.message);return;}
+  transactions=transactions.filter(x=>String(x.id)!==String(id));
+  render();
+}
+
+async function loadTransactions(){
+  const {data,error}=await db.from('transactions')
+    .select('id,user_id,type,amount,description,created_at')
+    .eq('user_id',currentUser.id)
+    .order('created_at',{ascending:false});
+
+  if(error){
+    alert('Ошибка загрузки операций: '+error.message);
+    return;
   }
-  if(!session&&currentUser){
-    currentUser=null;
-    operations=[];
-    document.getElementById('app').classList.add('hidden');
-    document.getElementById('auth').classList.remove('hidden');
+  transactions=data||[];
+  render();
+}
+
+function toggleAuth(){
+  authMode=authMode==='login'?'signup':'login';
+  document.getElementById('authTitle').textContent=
+    authMode==='login'?'Вход':'Регистрация';
+  document.getElementById('authButton').textContent=
+    authMode==='login'?'Войти':'Создать аккаунт';
+  document.getElementById('authSwitch').textContent=
+    authMode==='login'?'Создать аккаунт':'У меня уже есть аккаунт';
+  document.getElementById('authStatus').textContent='';
+}
+
+async function authAction(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const status=document.getElementById('authStatus');
+  if(!email||!password){status.textContent='Заполни почту и пароль';return;}
+  if(password.length<6){status.textContent='Пароль должен содержать минимум 6 символов';return;}
+
+  status.textContent='Подождите...';
+  const result=authMode==='login'
+    ?await db.auth.signInWithPassword({email,password})
+    :await db.auth.signUp({email,password});
+
+  if(result.error){status.textContent=result.error.message;return;}
+  if(authMode==='signup'&&!result.data.session){
+    status.textContent='Аккаунт создан. Проверь почту и подтверди регистрацию.';
+    return;
+  }
+  if(result.data.user){
+    currentUser=result.data.user;
+    await enterApp();
+  }
+}
+
+async function enterApp(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  document.getElementById('profileEmail').textContent=currentUser.email||'';
+  document.getElementById('avatar').textContent=(currentUser.email||'Д')[0].toUpperCase();
+  await loadTransactions();
+}
+
+async function logout(){
+  if(!confirm('Выйти из аккаунта?'))return;
+  await db.auth.signOut();
+  currentUser=null;
+  transactions=[];
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('authScreen').style.display='block';
+}
+
+async function start(){
+  const {data,error}=await db.auth.getSession();
+  if(error)console.error(error);
+  if(data.session){
+    currentUser=data.session.user;
+    await enterApp();
+  }else{
+    document.getElementById('authScreen').style.display='block';
+  }
+}
+
+db.auth.onAuthStateChange(async(event,session)=>{
+  if(event==='SIGNED_IN'&&session&&!currentUser){
+    currentUser=session.user;
+    await enterApp();
   }
 });
-async function start(){
-  const {data}=await db.auth.getSession();
-  if(data.session)await showApp(data.session.user);
-}
+
 start();
 </script>
 </body>
