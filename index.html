@@ -525,27 +525,61 @@ function toggleAuth(){
   document.getElementById('authStatus').textContent='';
 }
 
+
 async function authAction(){
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
-  const status=document.getElementById('authStatus');
-  if(!email||!password){status.textContent='Заполни почту и пароль';return;}
-  if(password.length<6){status.textContent='Пароль должен содержать минимум 6 символов';return;}
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const status = document.getElementById('authStatus');
+  const button = document.getElementById('authButton');
 
-  status.textContent='Подождите...';
-  const result=authMode==='login'
-    ?await db.auth.signInWithPassword({email,password})
-    :await db.auth.signUp({email,password});
-
-  if(result.error){status.textContent=result.error.message;return;}
-  if(authMode==='signup'&&!result.data.session){
-    status.textContent='Аккаунт создан. Проверь почту и подтверди регистрацию.';
+  if(!email || !password){
+    status.textContent = 'Заполни почту и пароль';
     return;
   }
-  if(result.data.user){
-    currentUser=result.data.user;
-    await enterApp();
+
+  if(password.length < 6){
+    status.textContent = 'Пароль должен содержать минимум 6 символов';
+    return;
   }
+
+  button.disabled = true;
+  status.textContent = 'Подождите...';
+
+  try {
+    const result = await Promise.race([
+      authMode === 'login'
+        ? db.auth.signInWithPassword({email,password})
+        : db.auth.signUp({email,password}),
+
+      new Promise((_, reject) =>
+        setTimeout(() => reject(
+          new Error('Сервер не отвечает. Попробуй ещё раз.')
+        ), 15000)
+      )
+    ]);
+
+    if(result.error){
+      status.textContent = result.error.message;
+      return;
+    }
+
+    if(authMode === 'signup' && !result.data.session){
+      status.textContent = 'Аккаунт создан. Проверь почту.';
+      return;
+    }
+
+    if(result.data.user){
+      currentUser = result.data.user;
+      await enterApp();
+    }
+
+  } catch(error) {
+    status.textContent = 'Ошибка: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
 }
 
 async function enterApp(){
